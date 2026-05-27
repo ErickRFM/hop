@@ -1,0 +1,29 @@
+{
+  "name": "hush-haven-commerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Premium discreet ecommerce platform with gamified mobile app, admin panel, API, Docker and Nginx.",
+  "workspaces": [
+    "apps/api",
+    "apps/admin",
+    "apps/landing"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,admin,landing -c cyan,magenta,green \"npm run dev:api\" \"npm run dev:admin\" \"npm run dev:landing\"",
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:admin": "npm run dev --workspace apps/admin",
+    "dev:landing": "npm run dev --workspace apps/landing",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "seed": "npm run seed --workspace apps/api",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up --build -d"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}
