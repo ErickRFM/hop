@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+.git
+.env
+.env.*
+!.env.example
+!.env.production.example
+apps/mobile/.dart_tool
+apps/mobile/build
+coverage
+*.log
