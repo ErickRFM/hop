@@ -1,14 +1,23 @@
 services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
   api:
     build:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
-      NODE_ENV: ${NODE_ENV:-production}
+      NODE_ENV: ${NODE_ENV:-development}
       PORT: ${PORT:-4000}
       CLIENT_URL: ${CLIENT_URL:-http://localhost:5173}
       LANDING_URL: ${LANDING_URL:-http://localhost:5174}
-      MONGO_URI: ${MONGO_URI:-mongodb://mongo-not-configured}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:5174}
+      MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/hush_haven}
       MONGO_DB_NAME: ${MONGO_DB_NAME:-hush_haven}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-replace-with-a-long-random-access-secret}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-replace-with-a-long-random-refresh-secret}
@@ -18,8 +27,17 @@ services:
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}
       FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      MERCADO_PAGO_ACCESS_TOKEN: ${MERCADO_PAGO_ACCESS_TOKEN:-}
+      MERCADO_PAGO_WEBHOOK_SECRET: ${MERCADO_PAGO_WEBHOOK_SECRET:-}
+      PAYMENT_SUCCESS_URL: ${PAYMENT_SUCCESS_URL:-http://localhost:5174/pago-exitoso}
+      PAYMENT_FAILURE_URL: ${PAYMENT_FAILURE_URL:-http://localhost:5174/pago-fallido}
+      SENTRY_DSN: ${SENTRY_DSN:-}
     ports:
       - "4000:4000"
+    depends_on:
+      - mongo
     healthcheck:
       test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
       interval: 30s
@@ -62,3 +80,6 @@ services:
       - admin
       - landing
     restart: unless-stopped
+
+volumes:
+  mongo_data:

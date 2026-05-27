@@ -41,6 +41,200 @@ scripts/     build y seed
 & "C:\Program Files\nodejs\npm.cmd" install
 ```
 
+## Cómo correr todo local
+
+### 1. Instalar dependencias
+
+```powershell
+cd C:\Users\erik5\OneDrive\Escritorio\Hop\repo
+& "C:\Program Files\nodejs\npm.cmd" install
+cd apps/mobile
+& "C:\Users\erik5\dev\flutter\bin\flutter.bat" pub get
+cd ..\..
+```
+
+### 2. Configurar `.env`
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edita `.env` y llena como minimo:
+
+```env
+NODE_ENV=development
+PORT=4000
+CLIENT_URL=http://localhost:5173
+LANDING_URL=http://localhost:5174
+ALLOWED_ORIGINS=http://localhost:5173,http://localhost:5174
+MONGO_URI=mongodb+srv://USER:PASSWORD@HOST/?appName=Cluster0
+MONGO_DB_NAME=hush_haven
+JWT_ACCESS_SECRET=usa-un-secreto-largo-local
+JWT_REFRESH_SECRET=usa-otro-secreto-largo-local
+```
+
+No subas `.env`; ya esta protegido por `.gitignore`.
+
+### 3. Correr API, admin y landing juntos
+
+```powershell
+& "C:\Program Files\nodejs\npm.cmd" run dev
+```
+
+Esto levanta:
+
+- API: `http://localhost:4000`
+- Admin: `http://localhost:5173`
+- Landing: `http://localhost:5174`
+
+### 4. Correr servicios por separado
+
+API:
+
+```powershell
+& "C:\Program Files\nodejs\npm.cmd" run dev:api
+```
+
+Admin:
+
+```powershell
+& "C:\Program Files\nodejs\npm.cmd" run dev:admin
+```
+
+Landing:
+
+```powershell
+& "C:\Program Files\nodejs\npm.cmd" run dev:landing
+```
+
+### 5. Correr Flutter en emulador Android
+
+El emulador Android ve la laptop como `10.0.2.2`.
+
+```powershell
+cd apps/mobile
+& "C:\Users\erik5\dev\flutter\bin\flutter.bat" run --dart-define=API_URL=http://10.0.2.2:4000/api
+```
+
+### 6. Correr Flutter en celular fisico
+
+1. Conecta laptop y celular a la misma red Wi-Fi.
+2. Obtiene la IP local de la laptop:
+
+```powershell
+ipconfig
+```
+
+Busca la IPv4, por ejemplo `192.168.1.78`, y corre:
+
+```powershell
+cd apps/mobile
+& "C:\Users\erik5\dev\flutter\bin\flutter.bat" run --dart-define=API_URL=http://192.168.1.78:4000/api
+```
+
+Ejemplos de `API_URL`:
+
+- Emulador Android: `http://10.0.2.2:4000/api`
+- Celular fisico: `http://IP_DE_LAPTOP:4000/api`
+- Produccion: `https://dominio.com/api`
+
+### 7. Abrir puerto 4000 en firewall Windows
+
+Ejecuta PowerShell como administrador:
+
+```powershell
+New-NetFirewallRule -DisplayName "Hop API Local 4000" -Direction Inbound -LocalPort 4000 -Protocol TCP -Action Allow
+```
+
+### 8. Docker local
+
+```powershell
+& "C:\Program Files\nodejs\npm.cmd" run docker:dev
+```
+
+## APK y Android release
+
+### APK debug local
+
+```powershell
+cd C:\Users\erik5\OneDrive\Escritorio\Hop\repo
+.\scripts\build-apk-debug.ps1 -ApiUrl "http://IP_DE_LAPTOP:4000/api"
+```
+
+Equivalente directo:
+
+```powershell
+cd apps/mobile
+& "C:\Users\erik5\dev\flutter\bin\flutter.bat" build apk --debug --dart-define=API_URL=http://IP_DE_LAPTOP:4000/api
+```
+
+Ruta del APK debug:
+
+```text
+apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+```
+
+### Preparar firma release
+
+No se sube ninguna llave real. Crea una keystore local:
+
+```powershell
+cd apps/mobile/android
+keytool -genkey -v -keystore release-keystore.jks -storetype JKS -keyalg RSA -keysize 2048 -validity 10000 -alias hop-release
+Copy-Item key.properties.example key.properties
+```
+
+Edita `apps/mobile/android/key.properties`:
+
+```properties
+storePassword=TU_PASSWORD
+keyPassword=TU_PASSWORD
+keyAlias=hop-release
+storeFile=../release-keystore.jks
+```
+
+`key.properties` y la keystore real no deben subirse a Git.
+
+### APK release firmado
+
+```powershell
+cd C:\Users\erik5\OneDrive\Escritorio\Hop\repo
+.\scripts\build-apk-release.ps1 -ApiUrl "https://dominio.com/api"
+```
+
+Equivalente directo:
+
+```powershell
+cd apps/mobile
+& "C:\Users\erik5\dev\flutter\bin\flutter.bat" build apk --release --dart-define=API_URL=https://dominio.com/api
+```
+
+Ruta del APK release:
+
+```text
+apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+```
+
+### App Bundle para Play Store
+
+```powershell
+cd C:\Users\erik5\OneDrive\Escritorio\Hop\repo
+.\scripts\build-appbundle-release.ps1 -ApiUrl "https://dominio.com/api"
+```
+
+Equivalente directo:
+
+```powershell
+cd apps/mobile
+& "C:\Users\erik5\dev\flutter\bin\flutter.bat" build appbundle --release --dart-define=API_URL=https://dominio.com/api
+```
+
+Ruta del AAB:
+
+```text
+apps/mobile/build/app/outputs/bundle/release/app-release.aab
+```
+
 Crear y poblar base MongoDB Atlas:
 
 ```powershell

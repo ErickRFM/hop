@@ -16,6 +16,9 @@ coverage/
 android/.gradle/
 android/local.properties
 apps/mobile/android/local.properties
+apps/mobile/android/key.properties
+apps/mobile/android/*.jks
+apps/mobile/android/*.keystore
 android/app/build/
 ios/Pods/
 apps/mobile/ios/Pods/
