@@ -16,6 +16,9 @@ import { env } from './config/env.js';
 
 export function createApp() {
   const app = express();
+  const healthHandler = (_req, res) => {
+    res.json({ success: true, service: 'hush-haven-api', at: new Date().toISOString() });
+  };
 
   app.disable('x-powered-by');
   app.use(helmetMiddleware);
@@ -30,9 +33,8 @@ export function createApp() {
 
   if (env.NODE_ENV !== 'test') app.use(morgan(env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 
-  app.get('/health', (_req, res) => {
-    res.json({ success: true, service: 'hush-haven-api', at: new Date().toISOString() });
-  });
+  app.get('/health', healthHandler);
+  app.get('/api/health', healthHandler);
 
   app.use('/api/auth', authRoutes);
   app.use('/api/products', productRoutes);
